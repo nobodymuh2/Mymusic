@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Musiqa — Telegram Dark AMOLED &amp; iOS 26 Liquid Glass</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ease-liquid: cubic-bezier(0.22, 1.25, 0.36, 1);
+      --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+      --bg-amoled: #000000;
+      --bg-graphite: #14171D;
+      --glass-bg: rgba(28, 33, 42, 0.72);
+      --glass-bg-elevated: rgba(34, 40, 52, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.10);
+      --accent-silver: #FFFFFF;
+      --accent-blue: #4E9AF1;
+      --art-c1: #2b3a4f;
+      --art-c2: #1c2533;
+      --art-c3: #0a0d12;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #000000;
+      color: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 0%, #14171D 0%, #000000 72%);
+    }
+
+    /* Mode Switcher above phone frame */
+    .mode-switcher {
+      position: relative;
+      z-index: 60;
+      margin: 10px 12px 10px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(28, 33, 42, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      display: flex;
+      gap: 4px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.62);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.38s var(--ease-liquid);
+      white-space: nowrap;
+    }
+
+    .mode-btn.active {
+      background: var(--accent-blue);
+      color: #FFFFFF;
+      box-shadow: 0 4px 16px rgba(78, 154, 241, 0.35);
+    }
+
+    /* Phone Frame */
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 396px;
+      height: calc(100vh - 68px);
+      max-height: 830px;
+      min-height: 600px;
+      background: var(--bg-amoled);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.85);
+    }
+
+    @media (min-width: 480px) {
+      .phone-frame {
+        border-radius: 42px;
+        margin-bottom: 10px;
+      }
+    }
+
+    @media (max-width: 479px) {
+      .phone-frame {
+        max-width: 100%;
+        border-radius: 26px 26px 0 0;
+        border-bottom: none;
+      }
+    }
+
+    /* Subtle Liquid Glass surfaces */
+    .liquid-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .liquid-capsule {
+      background: rgba(28, 33, 42, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    /* Views */
+    .view-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+      transition: opacity 0.36s var(--ease-smooth), transform 0.42s var(--ease-smooth);
+    }
+
+    .view-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.975);
+    }
+
+    /* Ambient dark background tint */
+    .ambient-wash {
+      position: absolute;
+      inset: -15%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+      background:
+        radial-gradient(circle at 20% 15%, var(--art-c1), transparent 55%),
+        radial-gradient(circle at 85% 85%, var(--art-c2), transparent 60%),
+        #000000;
+      filter: blur(48px);
+      transition: background 0.9s var(--ease-smooth), opacity 0.6s ease;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ================= 1. 3-DOT LIQUID MENU ANIMATION ================= */
+    .menu-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 44;
+      background: rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s var(--ease-smooth);
+    }
+
+    .menu-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .liquid-dropdown {
+      position: absolute;
+      top: 46px;
+      right: 14px;
+      width: 248px;
+      z-index: 48;
+      padding: 8px;
+      border-radius: 999px;
+      background: rgba(24, 29, 38, 0.88);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transform-origin: top right;
+      transform: scale(0.15) translate(6px, -6px);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform 0.48s var(--ease-liquid),
+        opacity 0.28s var(--ease-smooth),
+        border-radius 0.42s var(--ease-smooth),
+        backdrop-filter 0.42s ease;
+    }
+
+    .liquid-dropdown.open {
+      transform: scale(1) translate(0, 0);
+      opacity: 1;
+      border-radius: 22px;
+      pointer-events: auto;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: none;
+      background: transparent;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.2s var(--ease-smooth);
+    }
+
+    .dropdown-item:hover, .dropdown-item:active {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .dropdown-item:active {
+      transform: scale(0.97);
+    }
+
+    /* ================= 2 & 3. FLUID NOW PLAYING MORPH OVERLAY ================= */
+    .now-playing-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 55;
+      display: flex;
+      flex-direction: column;
+      padding: 40px 22px 26px;
+      background:
+        radial-gradient(circle at 30% 20%, var(--art-c1) 0%, transparent 60%),
+        radial-gradient(circle at 80% 80%, var(--art-c2) 0%, transparent 62%),
+        rgba(12, 14, 19, 0.94);
+      backdrop-filter: blur(36px);
+      -webkit-backdrop-filter: blur(36px);
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity, clip-path;
+    }
+
+    .now-playing-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .now-playing-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      transition: opacity 0.28s var(--ease-smooth);
+    }
+
+    .now-playing-overlay:not(.open) .now-playing-content {
+      opacity: 0;
+    }
+
+    .np-art {
+      width: 100%;
+      max-width: 268px;
+      aspect-ratio: 1 / 1;
+      border-radius: 26px;
+      margin: 14px auto 22px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transition: transform 0.52s var(--ease-liquid), box-shadow 0.45s var(--ease-smooth);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .np-art.paused {
+      transform: scale(0.86);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .art-sheen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, transparent 48%, rgba(0, 0, 0, 0.28) 100%);
+      pointer-events: none;
+    }
+
+    /* Sliders */
+    input[type="range"].steel-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].steel-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      transition: transform 0.18s var(--ease-liquid);
+    }
+
+    input[type="range"].steel-slider:active::-webkit-slider-thumb {
+      transform: scale(1.28);
+    }
+
+    /* Equalizer bars */
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+    .eq-bar {
+      width: 3px;
+      border-radius: 999px;
+      background: var(--accent-blue);
+      animation: eqPulse 0.8s ease-in-out infinite alternate;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.42s; }
+    .paused .eq-bar { animation: none; height: 4px !important; opacity: 0.55; }
+    @keyframes eqPulse {
+      0% { height: 3px; }
+      100% { height: 12px; }
+    }
+
+    /* Floating Bottom Navigation Bar (Telegram iOS-style detached pill) */
+    .floating-nav {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      z-index: 30;
+      border-radius: 999px;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+    }
+
+    .nav-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.56);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 7px 4px;
+      border-radius: 999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: color 0.25s ease, background 0.35s var(--ease-liquid), transform 0.22s var(--ease-smooth);
+    }
+
+    .nav-tab:active { transform: scale(0.92); }
+    .nav-tab.active {
+      background: rgba(78, 154, 241, 0.16);
+      color: var(--accent-blue);
+    }
+
+    /* Floating Mini-Player directly above detached nav */
+    .mini-player {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 74px;
+      z-index: 28;
+      border-radius: 22px;
+      padding: 9px 11px 0;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.3s var(--ease-liquid);
+    }
+    .mini-player:active { transform: scale(0.97); }
+
+    /* Toast feedback */
+    .toast-pill {
+      position: absolute;
+      top: 96px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px) scale(0.9);
+      z-index: 70;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(28, 33, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      font-weight: 600;
+      color: #FFFFFF;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: all 0.35s var(--ease-liquid);
+    }
+    .toast-pill.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    /* Track row */
+    .track-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 10px;
+      border-radius: 18px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.22s var(--ease-smooth);
+      border: 1px solid transparent;
+    }
+    .track-row:hover { background: rgba(255, 255, 255, 0.05); }
+    .track-row:active { transform: scale(0.98); }
+    .track-row.active {
+      background: rgba(28, 33, 42, 0.8);
+      border-color: rgba(78, 154, 241, 0.28);
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <!-- Top Mode Switcher (above phone frame) -->
+    <div class="mode-switcher" role="tablist" aria-label="Ko'rinish rejimi">
+      <button class="mode-btn active" data-mode="app">Ilova</button>
+      <button class="mode-btn" data-mode="lock">Qulflangan ekran</button>
+      <button class="mode-btn" data-mode="notif">Bildirishnoma</button>
+    </div>
+
+    <!-- Mobile Phone Frame -->
+    <div class="phone-frame" id="phoneFrame">
+      <div class="ambient-wash" id="ambientWash"></div>
+
+      <!-- Status Bar -->
+      <div class="relative z-40 h-9 px-5 pt-2.5 flex items-center justify-between text-[12px] font-semibold text-white/90 pointer-events-none">
+        <span id="statusTime">15:56</span>
+        <div class="flex items-center gap-1.5">
+          <svg width="14" height="10" viewBox="0 0 14 10" fill="currentColor">
+            <rect x="0" y="6.5" width="2.3" height="3.5" rx="0.8"/>
+            <rect x="3.7" y="4.5" width="2.3" height="5.5" rx="0.8"/>
+            <rect x="7.4" y="2.2" width="2.3" height="7.8" rx="0.8"/>
+            <rect x="11.1" y="0" width="2.3" height="10" rx="0.8"/>
+          </svg>
+          <div class="w-5 h-2.5 rounded-[3px] border border-white/70 p-[1px] flex items-center">
+            <div class="h-full w-4/5 bg-white rounded-[1px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast Feedback -->
+      <div class="toast-pill" id="toastPill">Bajarildi</div>
+
+      <!-- ================= 1. APP VIEW (`Ilova`) ================= -->
+      <section class="view-layer pt-10" id="viewApp">
+        <!-- Capsule Top Header -->
+        <div class="px-3.5 flex items-center gap-2 mb-3 relative z-40">
+          <!-- Search Capsule -->
+          <div class="liquid-capsule flex-1 h-10 rounded-full px-3.5 flex items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="m20 20-3.5-3.5"/>
+            </svg>
+            <input id="searchInput" type="text" placeholder="Musiqa qidirish..." class="bg-transparent border-none outline-none text-[13px] text-white placeholder-white/45 w-full" />
+          </div>
+          <!-- Filter Circle Button -->
+          <button id="filterBtn" class="liquid-capsule w-10 h-10 rounded-full flex items-center justify-center text-white/85 active:scale-90 transition shrink-0" aria-label="Saralash">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+              <path d="M4 6h16M7 12h10M10 18h4"/>
+            </svg>
+          </button>
+          <!-- 3-Dot Contextual Liquid Menu Trigger -->
+          <button id="dotsBtn" class="liquid-capsule w-10 h-10 rounded-full flex items-center justify-center text-white/90 active:scale-90 transition shrink-0 relative z-50" aria-label="Menyu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="5.5" r="1.9"/>
+              <circle cx="12" cy="12" r="1.9"/>
+              <circle cx="12" cy="18.5" r="1.9"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Dynamic Section Content -->
+        <div class="flex-1 overflow-y-auto no-scrollbar px-3.5 pb-40">
+          <!-- Tab: Qo'shiqlar -->
+          <div id="tabTracks" class="space-y-1">
+            <div class="flex items-end justify-between px-1 mb-2.5">
+              <div>
+                <p class="text-[10px] uppercase tracking-widest text-white/45 font-semibold">Kutubxona</p>
+                <h1 class="text-2xl font-bold tracking-tight">Qo'shiqlar</h1>
+              </div>
+              <span id="trackCountLabel" class="text-[11px] font-medium text-white/50">6 ta trek</span>
+            </div>
+            <div id="trackList" class="space-y-1"></div>
+          </div>
+
+          <!-- Tab: Papkalar -->
+          <div id="tabFolders" class="hidden">
+            <div class="px-1 mb-3">
+              <p class="text-[10px] uppercase tracking-widest text-white/45 font-semibold">Xotira</p>
+              <h1 class="text-2xl font-bold tracking-tight">Papkalar</h1>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5" id="folderGrid"></div>
+          </div>
+
+          <!-- Tab: Pleylistlar -->
+          <div id="tabPlaylists" class="hidden">
+            <div class="px-1 mb-3">
+              <p class="text-[10px] uppercase tracking-widest text-white/45 font-semibold">To'plamlar</p>
+              <h1 class="text-2xl font-bold tracking-tight">Pleylistlar</h1>
+            </div>
+            <div class="space-y-2.5" id="playlistList"></div>
+          </div>
+
+          <!-- Tab: Sozlamalar -->
+          <div id="tabSettings" class="hidden space-y-3">
+            <div class="px-1 mb-2">
+              <p class="text-[10px] uppercase tracking-widest text-white/45 font-semibold">Audio va interfeys</p>
+              <h1 class="text-2xl font-bold tracking-tight">Sozlamalar</h1>
+            </div>
+
+            <div class="liquid-glass rounded-[22px] p-4 space-y-4">
+              <!-- Toggle 15s filter -->
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-[13px] font-semibold">15 soniyadan qisqa audiolarni yashirish</p>
+                  <p class="text-[11px] text-white/50 mt-0.5">Ovozli xabarlarni ro'yxatdan chiqaradi</p>
+                </div>
+                <button id="shortAudioToggle" class="w-11 h-6 rounded-full bg-[#4E9AF1] p-0.5 transition-colors duration-200 flex items-center justify-end shrink-0" aria-label="Qisqa audiolarni yashirish">
+                  <span class="w-5 h-5 rounded-full bg-white shadow transition-transform duration-200"></span>
+                </button>
+              </div>
+
+              <div class="h-px bg-white/10"></div>
+
+              <!-- Sleep Timer -->
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-[13px] font-semibold">Uyqu taymeri (Sleep Timer)</p>
+                  <p class="text-[11px] text-white/50 mt-0.5">Belgilangan vaqtdan keyin musiqa o'chadi</p>
+                </div>
+                <select id="sleepTimerSelect" class="bg-[#14171D] border border-white/10 text-[#4E9AF1] text-[12px] font-semibold rounded-xl px-2.5 py-1.5 outline-none cursor-pointer">
+                  <option value="0">O'chirilgan</option>
+                  <option value="15">15 daqiqa</option>
+                  <option value="30">30 daqiqa</option>
+                  <option value="60">60 daqiqa</option>
+                </select>
+              </div>
+
+              <div class="h-px bg-white/10"></div>
+
+              <!-- Equalizer Presets -->
+              <div>
+                <p class="text-[13px] font-semibold mb-2.5">Bass Boost / Ekvalayzer</p>
+                <div class="grid grid-cols-3 gap-2" id="eqPresetGroup">
+                  <button data-eq="Muvozanatli" class="eq-chip py-2 rounded-xl text-[11px] font-semibold border transition border-[#4E9AF1] bg-[#4E9AF1]/15 text-[#4E9AF1]">Muvozanatli</button>
+                  <button data-eq="Bass Boost" class="eq-chip py-2 rounded-xl text-[11px] font-semibold border transition border-white/10 bg-white/5 text-white/75">Bass Boost</button>
+                  <button data-eq="Vokal" class="eq-chip py-2 rounded-xl text-[11px] font-semibold border transition border-white/10 bg-white/5 text-white/75">Vokal</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Mini-Player directly above detached bottom nav -->
+        <div class="mini-player liquid-glass" id="miniPlayer" aria-label="Kichik pleyer">
+          <div class="flex items-center gap-3 pb-2">
+            <div id="miniArt" class="w-10 h-10 rounded-[12px] art-sheen relative overflow-hidden shrink-0"></div>
+            <div class="min-w-0 flex-1">
+              <div id="miniTitle" class="text-[13px] font-semibold truncate">Rihanna - Umbrella (Orange Version)</div>
+              <div id="miniArtist" class="text-[11px] text-white/55 truncate">Rihanna</div>
+            </div>
+            <button id="miniPlayBtn" class="w-9 h-9 rounded-full hover:bg-white/10 active:scale-90 transition flex items-center justify-center" aria-label="Ijro / Pauza"></button>
+            <button id="miniNextBtn" class="w-8 h-8 rounded-full hover:bg-white/10 active:scale-90 transition flex items-center justify-center text-white/85" aria-label="Keyingi">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zm10-12v12h2V6h-2z"/></svg>
+            </button>
+          </div>
+          <!-- Thin Steel Blue Progress Line -->
+          <div class="h-[2.5px] -mx-3 bg-white/10 overflow-hidden">
+            <div id="miniProgress" class="h-full bg-[#4E9AF1] transition-[width] duration-150" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Detached Floating Bottom Navigation Bar (Telegram iOS-style pill) -->
+        <nav class="floating-nav liquid-glass" aria-label="Pastki bo'limlar">
+          <button class="nav-tab active" data-tab="tracks">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <span>Qo'shiqlar</span>
+          </button>
+          <button class="nav-tab" data-tab="folders">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+            <span>Papkalar</span>
+          </button>
+          <button class="nav-tab" data-tab="playlists">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h12M4 12h12M4 18h8"/><path d="M18 14v6M15 17h6"/></svg>
+            <span>Pleylistlar</span>
+          </button>
+          <button class="nav-tab" data-tab="settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Sozlamalar</span>
+          </button>
+        </nav>
+
+        <!-- 3-DOT CONTEXTUAL LIQUID MENU (Morphs directly out of ⋮ button) -->
+        <div class="menu-backdrop" id="menuBackdrop"></div>
+        <div class="liquid-dropdown" id="liquidDropdown" role="menu">
+          <button class="dropdown-item" data-action="sort">
+            <span>Saralash: Nomi bo'yicha</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4E9AF1" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+          </button>
+          <button class="dropdown-item" data-action="filter15">
+            <span>15s qisqa audiolarni yashirish</span>
+            <span id="menuFilterDot" class="w-2.5 h-2.5 rounded-full bg-[#4E9AF1]"></span>
+          </button>
+          <button class="dropdown-item" data-action="sleep30">
+            <span>Uyqu taymeri (30 daqiqa)</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </button>
+          <button class="dropdown-item" data-action="bass">
+            <span>Ekvalayzer: Bass Boost</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/></svg>
+          </button>
+          <div class="h-px bg-white/10 my-1 mx-2"></div>
+          <button class="dropdown-item" data-action="playlist">
+            <span class="text-[#4E9AF1] font-semibold">Pleylist yaratish</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4E9AF1" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= 2. LOCK SCREEN (`Qulflangan ekran`) ================= -->
+      <section class="view-layer view-hidden pt-14 px-5 pb-7 justify-between" id="viewLock">
+        <div class="mt-4">
+          <div class="flex items-center gap-2 text-white/55 mb-2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/>
+            </svg>
+            <span class="text-[11px] font-semibold uppercase tracking-widest">Qulflangan</span>
+          </div>
+          <div id="lockClock" class="text-[68px] leading-none font-bold tracking-tight">15:56</div>
+          <div class="text-[15px] text-white/75 font-medium mt-1.5">Juma, 1-yanvar</div>
+        </div>
+
+        <!-- Bottom-Anchored Large Liquid Glass Media Player Card -->
+        <div class="space-y-3">
+          <div id="lockCard" class="liquid-glass rounded-[28px] p-4 cursor-pointer active:scale-[0.985] transition-transform duration-200">
+            <div class="flex items-center gap-3.5">
+              <div id="lockArt" class="w-14 h-14 rounded-[16px] art-sheen relative overflow-hidden shrink-0 shadow-lg"></div>
+              <div class="min-w-0 flex-1">
+                <div class="text-[10px] font-semibold uppercase tracking-widest text-white/50">MUSIQA</div>
+                <div id="lockTitle" class="text-[15px] font-bold truncate">Rihanna - Umbrella (Orange Version)</div>
+                <div id="lockArtist" class="text-[12px] text-white/60 truncate">Rihanna</div>
+              </div>
+              <div class="eq-bars" id="lockEq">
+                <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+              </div>
+            </div>
+
+            <!-- Steel Blue Progress Bar -->
+            <div class="mt-3.5">
+              <div class="h-1.5 w-full bg-white/15 rounded-full overflow-hidden">
+                <div id="lockProgress" class="h-full bg-[#4E9AF1] rounded-full" style="width: 0%;"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-white/55 mt-1.5 tabular-nums font-medium">
+                <span id="lockCurTime">0:00</span>
+                <span id="lockDurTime">4:14</span>
+              </div>
+            </div>
+
+            <!-- Playback Buttons -->
+            <div class="mt-1.5 flex items-center justify-around px-4">
+              <button id="lockPrevBtn" class="p-2 text-white/85 active:scale-90 transition" aria-label="Oldingi">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M18 6l-8.5 6L18 18V6zM6 6h2v12H6V6z"/></svg>
+              </button>
+              <button id="lockPlayBtn" class="w-12 h-12 rounded-full bg-white/12 hover:bg-white/20 flex items-center justify-center active:scale-90 transition" aria-label="Ijro / Pauza"></button>
+              <button id="lockNextBtn" class="p-2 text-white/85 active:scale-90 transition" aria-label="Keyingi">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zm10-12v12h2V6h-2z"/></svg>
+              </button>
+            </div>
+
+            <p class="text-[10px] text-center text-white/45 mt-2">To'liq ekranga ochish uchun bosing</p>
+          </div>
+          <div class="w-28 h-1 bg-white/30 rounded-full mx-auto"></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. NOTIFICATION SHADE (`Bildirishnoma`) ================= -->
+      <section class="view-layer view-hidden pt-12 px-4 pb-6 overflow-y-auto no-scrollbar" id="viewNotif">
+        <!-- Quick Toggle Capsules -->
+        <div class="grid grid-cols-4 gap-2 mb-5">
+          <div class="liquid-glass rounded-[18px] py-2.5 flex flex-col items-center gap-1">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4E9AF1" stroke-width="2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+            <span class="text-[10px] text-white/80 font-medium">Wi-Fi</span>
+          </div>
+          <div class="liquid-glass rounded-[18px] py-2.5 flex flex-col items-center gap-1">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4E9AF1" stroke-width="2" stroke-linecap="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>
+            <span class="text-[10px] text-white/80 font-medium">Bluetooth</span>
+          </div>
+          <div class="liquid-glass rounded-[18px] py-2.5 flex flex-col items-center gap-1">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            <span class="text-[10px] text-white/80 font-medium">Ovoz</span>
+          </div>
+          <div class="liquid-glass rounded-[18px] py-2.5 flex flex-col items-center gap-1">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+            <span class="text-[10px] text-white/80 font-medium">Yoritish</span>
+          </div>
+        </div>
+
+        <!-- Middle Large Music Notification Card (Expands BOTH Up & Down) -->
+        <div id="notifCard" class="liquid-glass rounded-[26px] p-4 mb-3.5 cursor-pointer active:scale-[0.985] transition-transform duration-200">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[11px] font-semibold text-white/75">Musiqa · Hozir ijro etilmoqda</span>
+            <span class="text-[10px] text-white/45">hozir</span>
+          </div>
+
+          <div class="flex items-center gap-3.5">
+            <div id="notifArt" class="w-16 h-16 rounded-[18px] art-sheen relative overflow-hidden shrink-0 shadow-lg"></div>
+            <div class="min-w-0 flex-1">
+              <div id="notifTitle" class="text-[15px] font-bold truncate">Rihanna - Umbrella (Orange Version)</div>
+              <div id="notifArtist" class="text-[12px] text-white/60 truncate">Rihanna</div>
+              <div class="text-[11px] text-[#4E9AF1] font-medium mt-1">To'liq ekranga ochish →</div>
+            </div>
+          </div>
+
+          <div class="mt-3.5 h-1.5 w-full bg-white/15 rounded-full overflow-hidden">
+            <div id="notifProgress" class="h-full bg-[#4E9AF1] rounded-full" style="width: 0%;"></div>
+          </div>
+
+          <div class="mt-3 flex items-center justify-around px-4">
+            <button id="notifPrevBtn" class="p-1.5 text-white/85 active:scale-90 transition" aria-label="Oldingi">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18 6l-8.5 6L18 18V6zM6 6h2v12H6V6z"/></svg>
+            </button>
+            <button id="notifPlayBtn" class="w-11 h-11 rounded-full bg-white/12 hover:bg-white/20 flex items-center justify-center active:scale-90 transition" aria-label="Ijro / Pauza"></button>
+            <button id="notifNextBtn" class="p-1.5 text-white/85 active:scale-90 transition" aria-label="Keyingi">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zm10-12v12h2V6h-2z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Secondary Telegram Notification -->
+        <div class="liquid-glass rounded-[22px] p-3.5 opacity-85">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[12px] font-semibold">Telegram</span>
+            <span class="text-[10px] text-white/45">2 daq</span>
+          </div>
+          <p class="text-[12px] text-white/65">Yangi musiqa fayli yuklab olindi.</p>
+        </div>
+      </section>
+
+      <!-- ================= FULL-SCREEN NOW PLAYING OVERLAY ================= -->
+      <div class="now-playing-overlay" id="nowPlayingOverlay" aria-hidden="true">
+        <div class="now-playing-content">
+          <!-- Collapse / Drag Handle -->
+          <div class="flex flex-col items-center mb-3">
+            <div id="collapseHandle" class="w-11 h-1.5 rounded-full bg-white/30 mb-3 cursor-pointer"></div>
+            <div class="w-full flex items-center justify-between">
+              <button id="closePlayerBtn" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center active:scale-90 transition" aria-label="Yopish">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <span class="text-[10px] font-semibold uppercase tracking-widest text-white/55">Hozir ijro etilmoqda</span>
+              <button id="likeBtn" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center active:scale-90 transition" aria-label="Yoqtirish">
+                <svg id="likeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Large Album Art -->
+          <div class="flex-1 flex items-center justify-center">
+            <div id="heroArt" class="np-art art-sheen paused"></div>
+          </div>
+
+          <!-- Title & Artist -->
+          <div class="mb-4">
+            <h2 id="heroTitle" class="text-[22px] font-bold tracking-tight truncate">Rihanna - Umbrella (Orange Version)</h2>
+            <p id="heroArtist" class="text-[14px] text-white/60 truncate mt-0.5">Rihanna</p>
+          </div>
+
+          <!-- Progress Scrubber -->
+          <div class="mb-5">
+            <input type="range" id="seekSlider" class="steel-slider" min="0" max="100" value="0" aria-label="Musiqani o'tkazish" />
+            <div class="flex justify-between text-[11px] text-white/55 mt-1.5 tabular-nums font-medium">
+              <span id="curTime">0:00</span>
+              <span id="durTime">4:14</span>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="flex items-center justify-between px-1 mb-6">
+            <button id="shuffleBtn" class="p-2 text-white/50 hover:text-white active:scale-90 transition" aria-label="Aralashtirish">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+            </button>
+            <button id="prevBtn" class="p-2 text-white/90 active:scale-90 transition" aria-label="Oldingi">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M18 6l-8.5 6L18 18V6zM6 6h2v12H6V6z"/></svg>
+            </button>
+            <button id="playBtn" class="w-[68px] h-[68px] rounded-full bg-white text-[#14171D] shadow-2xl flex items-center justify-center active:scale-92 transition" aria-label="Ijro / Pauza"></button>
+            <button id="nextBtn" class="p-2 text-white/90 active:scale-90 transition" aria-label="Keyingi">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zm10-12v12h2V6h-2z"/></svg>
+            </button>
+            <button id="repeatBtn" class="p-2 text-white/50 hover:text-white active:scale-90 transition" aria-label="Takrorlash">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+            </button>
+          </div>
+
+          <!-- Volume Slider -->
+          <div class="flex items-center gap-3 mt-auto">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="rgba(255,255,255,0.55)"><path d="M11 5L6 9H2v6h4l5 4V5z"/></svg>
+            <input type="range" id="volumeSlider" class="steel-slider" min="0" max="100" value="65" aria-label="Ovoz balandligi" />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="rgba(255,255,255,0.55)"><path d="M11 5L6 9H2v6h4l5 4V5zm4.5 7c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tracks = [
+      { title: "Rihanna - Umbrella (Orange Version)", artist: "Rihanna", duration: 254, c1: "#3b2f2a", c2: "#1f1b1a", c3: "#0a0909", liked: true, notes: [220, 261.63, 329.63, 392] },
+      { title: "Temper City - Self Aware", artist: "Temper City", duration: 212, c1: "#253447", c2: "#141d29", c3: "#080c12", liked: true, notes: [196, 246.94, 293.66, 392] },
+      { title: "Tun va Chiroqlar", artist: "Sevara & Synth", duration: 204, c1: "#2c2b42", c2: "#171724", c3: "#09090f", liked: false, notes: [246.94, 293.66, 369.99, 440] },
+      { title: "Toshkent Yomg'iri", artist: "Doston Beats", duration: 186, c1: "#1f3a40", c2: "#122126", c3: "#070e10", liked: false, notes: [233.08, 293.66, 349.23, 440] },
+      { title: "Sokin Tong", artist: "Lola Acoustic", duration: 232, c1: "#363128", c2: "#1d1a16", c3: "#0b0a08", liked: false, notes: [261.63, 329.63, 392, 493.88] },
+      { title: "Yulduzli Yo'l", artist: "Azizbek Wave", duration: 215, c1: "#1e2a3d", c2: "#111824", c3: "#070a10", liked: true, notes: [174.61, 220, 261.63, 329.63] }
+    ];
+
+    const folders = [
+      { name: "Telegram Audio", count: "42 ta fayl" },
+      { name: "Yuklab olinganlar", count: "18 ta fayl" },
+      { name: "Mashina uchun", count: "27 ta fayl" },
+      { name: "Musiqalar", count: "64 ta fayl" }
+    ];
+
+    const playlists = [
+      { name: "Yoqtirganlar", meta: "12 ta qo'shiq · Sevimli" },
+      { name: "So'nggi eshitilganlar", meta: "Oxirgi 24 soat ichida" },
+      { name: "Eng ko'p eshitilganlar", meta: "Top 10 ro'yxat" }
+    ];
+
+    let currentIndex = 0;
+    let isPlaying = false;
+    let currentTime = 0;
+    let timer = null;
+    let isShuffle = false;
+    let isRepeat = false;
+    let hideShortAudio = true;
+    let sortAsc = true;
+    let lastOriginEl = null;
+    let lastOriginMode = 'bottom'; // 'bottom' | 'center' | 'row'
+
+    // Subtle Web Audio API synthesizer
+    let audioCtx = null;
+    let masterGain = null;
+    let synthTimer = null;
+    let noteIdx = 0;
+
+    function initAudio() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = (Number(document.getElementById('volumeSlider').value) / 100) * 0.09;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playChordNote() {
+      if (!audioCtx || !isPlaying) return;
+      const t = tracks[currentIndex];
+      const freq = t.notes[noteIdx % t.notes.length];
+      noteIdx++;
+
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.7, audioCtx.currentTime + 0.16);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.3);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.35);
+    }
+
+    function startSynth() {
+      initAudio();
+      stopSynth();
+      playChordNote();
+      synthTimer = setInterval(playChordNote, 700);
+    }
+
+    function stopSynth() {
+      if (synthTimer) {
+        clearInterval(synthTimer);
+        synthTimer = null;
+      }
+    }
+
+    const playSVG = (s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
+    const pauseSVG = (s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>`;
+
+    function fmt(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function artBg(t) {
+      return `radial-gradient(circle at 25% 25%, ${t.c1}, transparent 65%), linear-gradient(155deg, ${t.c2}, ${t.c3})`;
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastPill');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.remove('show'), 1900);
+    }
+
+    function renderTracks() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      let items = tracks.map((t, i) => ({ ...t, origIndex: i }))
+        .filter(t => t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q));
+      if (!sortAsc) items.reverse();
+
+      document.getElementById('trackCountLabel').textContent = `${items.length} ta trek`;
+      const list = document.getElementById('trackList');
+      list.innerHTML = '';
+      items.forEach(t => {
+        const row = document.createElement('div');
+        row.className = `track-row ${t.origIndex === currentIndex ? 'active' : ''}`;
+        row.innerHTML = `
+          <div class="w-11 h-11 rounded-[13px] art-sheen relative overflow-hidden shrink-0" style="background: ${artBg(t)};"></div>
+          <div class="min-w-0 flex-1">
+            <div class="text-[13.5px] font-semibold truncate ${t.origIndex === currentIndex ? 'text-[#4E9AF1]' : 'text-white'}">${t.title}</div>
+            <div class="text-[11.5px] text-white/50 truncate">${t.artist}</div>
+          </div>
+          ${t.origIndex === currentIndex
+            ? `<div class="eq-bars ${isPlaying ? '' : 'paused'} mr-1"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>`
+            : `<span class="text-[11px] text-white/40 tabular-nums mr-1">${fmt(t.duration)}</span>`}
+        `;
+        row.addEventListener('click', () => {
+          selectTrack(t.origIndex, true);
+          openNowPlayingFrom(row, 'row');
+        });
+        list.appendChild(row);
+      });
+    }
+
+    function renderFoldersAndPlaylists() {
+      const fg = document.getElementById('folderGrid');
+      fg.innerHTML = folders.map(f => `
+        <div class="liquid-glass rounded-[22px] p-3.5 cursor-pointer active:scale-95 transition">
+          <div class="w-10 h-10 rounded-xl bg-[#4E9AF1]/15 text-[#4E9AF1] flex items-center justify-center mb-3">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+          </div>
+          <div class="text-[13px] font-semibold truncate">${f.name}</div>
+          <div class="text-[11px] text-white/45 mt-0.5">${f.count}</div>
+        </div>
+      `).join('');
+
+      const pl = document.getElementById('playlistList');
+      pl.innerHTML = playlists.map(p => `
+        <div class="liquid-glass rounded-[20px] p-3.5 flex items-center gap-3.5 cursor-pointer active:scale-[0.98] transition">
+          <div class="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center text-[#4E9AF1] shrink-0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-[14px] font-semibold truncate">${p.name}</div>
+            <div class="text-[11.5px] text-white/50 truncate">${p.meta}</div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </div>
+      `).join('');
+    }
+
+    function updateUI() {
+      const t = tracks[currentIndex];
+      const rs = document.documentElement.style;
+      rs.setProperty('--art-c1', t.c1);
+      rs.setProperty('--art-c2', t.c2);
+      rs.setProperty('--art-c3', t.c3);
+
+      const bg = artBg(t);
+      ['miniArt', 'lockArt', 'notifArt', 'heroArt'].forEach(id => {
+        document.getElementById(id).style.background = bg;
+      });
+      ['miniTitle', 'lockTitle', 'notifTitle', 'heroTitle'].forEach(id => {
+        document.getElementById(id).textContent = t.title;
+      });
+      ['miniArtist', 'lockArtist', 'notifArtist', 'heroArtist'].forEach(id => {
+        document.getElementById(id).textContent = t.artist;
+      });
+
+      const pct = t.duration > 0 ? (currentTime / t.duration) * 100 : 0;
+      document.getElementById('miniProgress').style.width = `${pct}%`;
+      document.getElementById('lockProgress').style.width = `${pct}%`;
+      document.getElementById('notifProgress').style.width = `${pct}%`;
+      document.getElementById('seekSlider').value = pct;
+
+      const cur = fmt(currentTime);
+      const dur = fmt(t.duration);
+      document.getElementById('curTime').textContent = cur;
+      document.getElementById('durTime').textContent = dur;
+      document.getElementById('lockCurTime').textContent = cur;
+      document.getElementById('lockDurTime').textContent = dur;
+
+      document.getElementById('miniPlayBtn').innerHTML = isPlaying ? pauseSVG(20) : playSVG(20);
+      document.getElementById('lockPlayBtn').innerHTML = isPlaying ? pauseSVG(22) : playSVG(22);
+      document.getElementById('notifPlayBtn').innerHTML = isPlaying ? pauseSVG(21) : playSVG(21);
+      document.getElementById('playBtn').innerHTML = isPlaying ? pauseSVG(28) : playSVG(28);
+
+      document.getElementById('heroArt').classList.toggle('paused', !isPlaying);
+      document.getElementById('lockEq').classList.toggle('paused', !isPlaying);
+
+      const likeIcon = document.getElementById('likeIcon');
+      likeIcon.setAttribute('fill', t.liked ? '#4E9AF1' : 'none');
+      likeIcon.setAttribute('stroke', t.liked ? '#4E9AF1' : 'currentColor');
+
+      document.getElementById('shuffleBtn').style.color = isShuffle ? '#4E9AF1' : 'rgba(255,255,255,0.5)';
+      document.getElementById('repeatBtn').style.color = isRepeat ? '#4E9AF1' : 'rgba(255,255,255,0.5)';
+
+      renderTracks();
+    }
+
+    function selectTrack(idx, autoPlay = true) {
+      currentIndex = (idx + tracks.length) % tracks.length;
+      currentTime = 0;
+      if (autoPlay) {
+        isPlaying = true;
+        startTimer();
+        startSynth();
+      }
+      updateUI();
+    }
+
+    function togglePlay(e) {
+      if (e) e.stopPropagation();
+      isPlaying = !isPlaying;
+      if (isPlaying) { startTimer(); startSynth(); }
+      else { stopTimer(); stopSynth(); }
+      updateUI();
+    }
+
+    function nextTrack(e) {
+      if (e) e.stopPropagation();
+      if (isShuffle) {
+        let n = Math.floor(Math.random() * tracks.length);
+        if (n === currentIndex) n = (n + 1) % tracks.length;
+        selectTrack(n, isPlaying);
+      } else {
+        selectTrack(currentIndex + 1, isPlaying);
+      }
+    }
+
+    function prevTrack(e) {
+      if (e) e.stopPropagation();
+      if (currentTime > 3) { currentTime = 0; updateUI(); }
+      else selectTrack(currentIndex - 1, isPlaying);
+    }
+
+    function startTimer() {
+      stopTimer();
+      timer = setInterval(() => {
+        if (!isPlaying) return;
+        currentTime += 0.25;
+        if (currentTime >= tracks[currentIndex].duration) {
+          if (isRepeat) currentTime = 0;
+          else { selectTrack(currentIndex + 1, true); return; }
+        }
+        updateUI();
+      }, 250);
+    }
+    function stopTimer() {
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+
+    /* ================= FLUID MORPHING OPEN / CLOSE ================= */
+    const overlay = document.getElementById('nowPlayingOverlay');
+    const phoneFrame = document.getElementById('phoneFrame');
+
+    function getClipFromElement(el, mode) {
+      const fRect = phoneFrame.getBoundingClientRect();
+      const eRect = el.getBoundingClientRect();
+      const top = Math.max(0, eRect.top - fRect.top);
+      const left = Math.max(0, eRect.left - fRect.left);
+      const right = Math.max(0, fRect.right - eRect.right);
+      const bottom = Math.max(0, fRect.bottom - eRect.bottom);
+      return {
+        inset: `inset(${top}px ${right}px ${bottom}px ${left}px round 28px)`,
+        originY: mode === 'bottom' ? 'bottom' : 'center'
+      };
+    }
+
+    function openNowPlayingFrom(sourceEl, mode = 'bottom') {
+      lastOriginEl = sourceEl;
+      lastOriginMode = mode;
+      const start = getClipFromElement(sourceEl, mode);
+
+      overlay.style.transition = 'none';
+      overlay.style.clipPath = start.inset;
+      overlay.style.transformOrigin = `center ${start.originY}`;
+      overlay.style.transform = mode === 'center' ? 'scale(0.96)' : 'translateY(14px) scale(0.97)';
+      overlay.style.opacity = '0.2';
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+
+      void overlay.offsetWidth; // Force reflow
+
+      overlay.style.transition =
+        'clip-path 0.56s cubic-bezier(0.22, 1.15, 0.36, 1), ' +
+        'transform 0.56s cubic-bezier(0.22, 1.25, 0.36, 1), ' +
+        'opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1)';
+      overlay.style.clipPath = 'inset(0px 0px 0px 0px round 0px)';
+      overlay.style.transform = 'translateY(0) scale(1)';
+      overlay.style.opacity = '1';
+    }
+
+    function closeNowPlaying() {
+      if (!overlay.classList.contains('open')) return;
+      const target = lastOriginEl && lastOriginEl.offsetParent !== null
+        ? lastOriginEl
+        : document.getElementById('miniPlayer');
+      const end = getClipFromElement(target, lastOriginMode);
+
+      overlay.style.transition =
+        'clip-path 0.42s cubic-bezier(0.16, 1, 0.3, 1), ' +
+        'transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), ' +
+        'opacity 0.3s ease';
+      overlay.style.clipPath = end.inset;
+      overlay.style.transform = lastOriginMode === 'center' ? 'scale(0.96)' : 'translateY(10px) scale(0.97)';
+      overlay.style.opacity = '0';
+
+      setTimeout(() => {
+        overlay.classList.remove('open');
+        overlay.setAttribute('aria-hidden', 'true');
+      }, 420);
+    }
+
+    /* ================= 3-DOT CONTEXTUAL LIQUID MENU ================= */
+    const dotsBtn = document.getElementById('dotsBtn');
+    const dropdown = document.getElementById('liquidDropdown');
+    const menuBackdrop = document.getElementById('menuBackdrop');
+
+    function toggleDropdown(forceState) {
+      const willOpen = typeof forceState === 'boolean' ? forceState : !dropdown.classList.contains('open');
+      dropdown.classList.toggle('open', willOpen);
+      menuBackdrop.classList.toggle('open', willOpen);
+    }
+
+    dotsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleDropdown();
+    });
+    menuBackdrop.addEventListener('click', () => toggleDropdown(false));
+
+    dropdown.querySelectorAll('.dropdown-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.action;
+        if (action === 'sort') {
+          sortAsc = !sortAsc;
+          renderTracks();
+          showToast(sortAsc ? "Saralash: A → Z" : "Saralash: Z → A");
+        } else if (action === 'filter15') {
+          hideShortAudio = !hideShortAudio;
+          document.getElementById('menuFilterDot').style.opacity = hideShortAudio ? '1' : '0.25';
+          syncShortToggle();
+          showToast(hideShortAudio ? "15s qisqa audiolar yashirildi" : "Barcha audiolar ko'rsatilmoqda");
+        } else if (action === 'sleep30') {
+          document.getElementById('sleepTimerSelect').value = '30';
+          showToast("Uyqu taymeri: 30 daqiqa");
+        } else if (action === 'bass') {
+          setEqPreset('Bass Boost');
+          showToast("Ekvalayzer: Bass Boost");
+        } else if (action === 'playlist') {
+          showToast("Yangi pleylist yaratildi");
+        }
+        toggleDropdown(false);
+      });
+    });
+
+    /* ================= TABS & MODE SWITCHING ================= */
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('viewApp').classList.toggle('view-hidden', mode !== 'app');
+        document.getElementById('viewLock').classList.toggle('view-hidden', mode !== 'lock');
+        document.getElementById('viewNotif').classList.toggle('view-hidden', mode !== 'notif');
+        toggleDropdown(false);
+        if (overlay.classList.contains('open')) {
+          overlay.classList.remove('open');
+          overlay.style.opacity = '0';
+        }
+      });
+    });
+
+    const tabSections = {
+      tracks: document.getElementById('tabTracks'),
+      folders: document.getElementById('tabFolders'),
+      playlists: document.getElementById('tabPlaylists'),
+      settings: document.getElementById('tabSettings')
+    };
+
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const key = tab.dataset.tab;
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t === tab));
+        Object.entries(tabSections).forEach(([k, el]) => el.classList.toggle('hidden', k !== key));
+        toggleDropdown(false);
+      });
+    });
+
+    function syncShortToggle() {
+      const btn = document.getElementById('shortAudioToggle');
+      btn.style.background = hideShortAudio ? '#4E9AF1' : 'rgba(255,255,255,0.18)';
+      btn.style.justifyContent = hideShortAudio ? 'flex-end' : 'flex-start';
+    }
+
+    document.getElementById('shortAudioToggle').addEventListener('click', () => {
+      hideShortAudio = !hideShortAudio;
+      document.getElementById('menuFilterDot').style.opacity = hideShortAudio ? '1' : '0.25';
+      syncShortToggle();
+    });
+
+    function setEqPreset(name) {
+      document.querySelectorAll('.eq-chip').forEach(chip => {
+        const active = chip.dataset.eq === name;
+        chip.className = active
+          ? 'eq-chip py-2 rounded-xl text-[11px] font-semibold border transition border-[#4E9AF1] bg-[#4E9AF1]/15 text-[#4E9AF1]'
+          : 'eq-chip py-2 rounded-xl text-[11px] font-semibold border transition border-white/10 bg-white/5 text-white/75';
+      });
+    }
+
+    document.querySelectorAll('.eq-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        setEqPreset(chip.dataset.eq);
+        showToast(`Ekvalayzer: ${chip.dataset.eq}`);
+      });
+    });
+
+    document.getElementById('filterBtn').addEventListener('click', () => {
+      sortAsc = !sortAsc;
+      renderTracks();
+      showToast(sortAsc ? "Saralash: A → Z" : "Saralash: Z → A");
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderTracks);
+
+    // Open triggers for all 3 screens
+    document.getElementById('miniPlayer').addEventListener('click', (e) => openNowPlayingFrom(e.currentTarget, 'bottom'));
+    document.getElementById('lockCard').addEventListener('click', (e) => openNowPlayingFrom(e.currentTarget, 'bottom'));
+    document.getElementById('notifCard').addEventListener('click', (e) => openNowPlayingFrom(e.currentTarget, 'center'));
+
+    // Close triggers
+    document.getElementById('closePlayerBtn').addEventListener('click', closeNowPlaying);
+    document.getElementById('collapseHandle').addEventListener('click', closeNowPlaying);
+
+    // Playback button bindings
+    ['playBtn', 'miniPlayBtn', 'lockPlayBtn', 'notifPlayBtn'].forEach(id => {
+      document.getElementById(id).addEventListener('click', togglePlay);
+    });
+    ['nextBtn', 'miniNextBtn', 'lockNextBtn', 'notifNextBtn'].forEach(id => {
+      document.getElementById(id).addEventListener('click', nextTrack);
+    });
+    ['prevBtn', 'lockPrevBtn', 'notifPrevBtn'].forEach(id => {
+      document.getElementById(id).addEventListener('click', prevTrack);
+    });
+
+    document.getElementById('likeBtn').addEventListener('click', () => {
+      tracks[currentIndex].liked = !tracks[currentIndex].liked;
+      updateUI();
+    });
+    document.getElementById('shuffleBtn').addEventListener('click', () => { isShuffle = !isShuffle; updateUI(); });
+    document.getElementById('repeatBtn').addEventListener('click', () => { isRepeat = !isRepeat; updateUI(); });
+    document.getElementById('seekSlider').addEventListener('input', (e) => {
+      currentTime = (Number(e.target.value) / 100) * tracks[currentIndex].duration;
+      updateUI();
+    });
+    document.getElementById('volumeSlider').addEventListener('input', (e) => {
+      if (masterGain) masterGain.gain.value = (Number(e.target.value) / 100) * 0.09;
+    });
+
+    // Init
+    renderFoldersAndPlaylists();
+    updateUI();
+  </script>
+</body>
+</html>
